@@ -19,11 +19,11 @@ pub impl Show for Condition with output(self, logger) -> Unit {
 pub impl ToJson for Condition with to_json(self) -> Json {
   let obj : Map[String, Json] = {}
   match self.os {
-    Some(v) => obj["os"] = v.to_json()
+    Some(v) => obj["os"] = ToJson::to_json(v)
     None => ()
   }
   match self.arch {
-    Some(v) => obj["arch"] = v.to_json()
+    Some(v) => obj["arch"] = ToJson::to_json(v)
     None => ()
   }
   Json::object(obj)
@@ -62,17 +62,17 @@ pub impl Show for BuildStep with output(self, logger) -> Unit {
 ///|
 pub impl ToJson for BuildStep with to_json(self) -> Json {
   let obj : Map[String, Json] = {}
-  obj["run"] = self.run.to_json()
+  obj["run"] = ToJson::to_json(self.run)
   match self.when {
-    Some(v) => obj["when"] = v.to_json()
+    Some(v) => obj["when"] = ToJson::to_json(v)
     None => ()
   }
   match self.env {
-    Some(v) => obj["env"] = v.to_json()
+    Some(v) => obj["env"] = ToJson::to_json(v)
     None => ()
   }
   match self.cwd {
-    Some(v) => obj["cwd"] = v.to_json()
+    Some(v) => obj["cwd"] = ToJson::to_json(v)
     None => ()
   }
   Json::object(obj)
@@ -119,17 +119,17 @@ pub impl Show for TarballSource with output(self, logger) -> Unit {
 ///|
 pub impl ToJson for TarballSource with to_json(self) -> Json {
   let obj : Map[String, Json] = {}
-  obj["url"] = self.url.to_json()
+  obj["url"] = ToJson::to_json(self.url)
   match self.sha256 {
-    Some(v) => obj["sha256"] = v.to_json()
+    Some(v) => obj["sha256"] = ToJson::to_json(v)
     None => ()
   }
   match self.strip_components {
-    Some(v) => obj["strip_components"] = v.to_json()
+    Some(v) => obj["strip_components"] = ToJson::to_json(v)
     None => ()
   }
   match self.dest {
-    Some(v) => obj["dest"] = v.to_json()
+    Some(v) => obj["dest"] = ToJson::to_json(v)
     None => ()
   }
   Json::object(obj)
@@ -176,14 +176,14 @@ pub impl Show for GitSource with output(self, logger) -> Unit {
 ///|
 pub impl ToJson for GitSource with to_json(self) -> Json {
   let obj : Map[String, Json] = {}
-  obj["url"] = self.url.to_json()
-  obj["ref"] = self.ref_.to_json()
+  obj["url"] = ToJson::to_json(self.url)
+  obj["ref"] = ToJson::to_json(self.ref_)
   match self.shallow {
-    Some(v) => obj["shallow"] = v.to_json()
+    Some(v) => obj["shallow"] = ToJson::to_json(v)
     None => ()
   }
   match self.dest {
-    Some(v) => obj["dest"] = v.to_json()
+    Some(v) => obj["dest"] = ToJson::to_json(v)
     None => ()
   }
   Json::object(obj)
@@ -231,19 +231,19 @@ pub impl Show for FileSource with output(self, logger) -> Unit {
 pub impl ToJson for FileSource with to_json(self) -> Json {
   let obj : Map[String, Json] = {}
   match self.url {
-    Some(v) => obj["url"] = v.to_json()
+    Some(v) => obj["url"] = ToJson::to_json(v)
     None => ()
   }
   match self.path {
-    Some(v) => obj["path"] = v.to_json()
+    Some(v) => obj["path"] = ToJson::to_json(v)
     None => ()
   }
   match self.sha256 {
-    Some(v) => obj["sha256"] = v.to_json()
+    Some(v) => obj["sha256"] = ToJson::to_json(v)
     None => ()
   }
   match self.dest {
-    Some(v) => obj["dest"] = v.to_json()
+    Some(v) => obj["dest"] = ToJson::to_json(v)
     None => ()
   }
   Json::object(obj)
@@ -288,9 +288,9 @@ pub impl Show for LocalSource with output(self, logger) -> Unit {
 ///|
 pub impl ToJson for LocalSource with to_json(self) -> Json {
   let obj : Map[String, Json] = {}
-  obj["path"] = self.path.to_json()
+  obj["path"] = ToJson::to_json(self.path)
   match self.dest {
-    Some(v) => obj["dest"] = v.to_json()
+    Some(v) => obj["dest"] = ToJson::to_json(v)
     None => ()
   }
   Json::object(obj)
@@ -330,28 +330,28 @@ pub impl Show for Source with output(self, logger) -> Unit {
 pub impl ToJson for Source with to_json(self) -> Json {
   match self {
     Tarball(src) => {
-      guard src.to_json() is Object(obj) else {
+      guard ToJson::to_json(src) is Object(obj) else {
         abort("TarballSource.to_json should return Object")
       }
       obj["type"] = Json::string("tarball")
       Json::object(obj)
     }
     Git(src) => {
-      guard src.to_json() is Object(obj) else {
+      guard ToJson::to_json(src) is Object(obj) else {
         abort("GitSource.to_json should return Object")
       }
       obj["type"] = Json::string("git")
       Json::object(obj)
     }
     File(src) => {
-      guard src.to_json() is Object(obj) else {
+      guard ToJson::to_json(src) is Object(obj) else {
         abort("FileSource.to_json should return Object")
       }
       obj["type"] = Json::string("file")
       Json::object(obj)
     }
     Local(src) => {
-      guard src.to_json() is Object(obj) else {
+      guard ToJson::to_json(src) is Object(obj) else {
         abort("LocalSource.to_json should return Object")
       }
       obj["type"] = Json::string("local")
@@ -416,27 +416,27 @@ pub impl Show for PackageManifest with output(self, logger) -> Unit {
 pub impl ToJson for PackageManifest with to_json(self) -> Json {
   let obj : Map[String, Json] = {}
   match self.description {
-    Some(v) => obj["description"] = v.to_json()
+    Some(v) => obj["description"] = ToJson::to_json(v)
     None => ()
   }
   match self.author {
-    Some(v) => obj["author"] = v.to_json()
+    Some(v) => obj["author"] = ToJson::to_json(v)
     None => ()
   }
   match self.license {
-    Some(v) => obj["license"] = v.to_json()
+    Some(v) => obj["license"] = ToJson::to_json(v)
     None => ()
   }
   match self.homepage {
-    Some(v) => obj["homepage"] = v.to_json()
+    Some(v) => obj["homepage"] = ToJson::to_json(v)
     None => ()
   }
-  obj["source"] = self.source.to_json()
+  obj["source"] = ToJson::to_json(self.source)
   match self.dependencies {
-    Some(v) => obj["dependencies"] = v.to_json()
+    Some(v) => obj["dependencies"] = ToJson::to_json(v)
     None => ()
   }
-  obj["build"] = self.build.to_json()
+  obj["build"] = ToJson::to_json(self.build)
   Json::object(obj)
 }
 
@@ -490,7 +490,7 @@ pub impl Show for ProjectDependencies with output(self, logger) -> Unit {
 ///|
 pub impl ToJson for ProjectDependencies with to_json(self) -> Json {
   let obj : Map[String, Json] = {}
-  obj["dependencies"] = self.dependencies.to_json()
+  obj["dependencies"] = ToJson::to_json(self.dependencies)
   Json::object(obj)
 }
 
@@ -522,7 +522,7 @@ pub impl Show for Config with output(self, logger) -> Unit {
 ///|
 pub impl ToJson for Config with to_json(self) -> Json {
   let obj : Map[String, Json] = {}
-  obj["repositories"] = self.repositories.to_json()
+  obj["repositories"] = ToJson::to_json(self.repositories)
   Json::object(obj)
 }
 
@@ -554,9 +554,9 @@ pub impl Show for InstalledLibrary with output(self, logger) -> Unit {
 ///|
 pub impl ToJson for InstalledLibrary with to_json(self) -> Json {
   let obj : Map[String, Json] = {}
-  obj["version"] = self.version.to_json()
-  obj["installed_at"] = self.installed_at.to_json()
-  obj["files"] = self.files.to_json()
+  obj["version"] = ToJson::to_json(self.version)
+  obj["installed_at"] = ToJson::to_json(self.installed_at)
+  obj["files"] = ToJson::to_json(self.files)
   Json::object(obj)
 }
 
@@ -594,7 +594,7 @@ pub impl Show for InstallManifest with output(self, logger) -> Unit {
 ///|
 pub impl ToJson for InstallManifest with to_json(self) -> Json {
   let obj : Map[String, Json] = {}
-  obj["installed"] = self.installed.to_json()
+  obj["installed"] = ToJson::to_json(self.installed)
   Json::object(obj)
 }
 

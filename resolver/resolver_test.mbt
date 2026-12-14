@@ -77,8 +77,8 @@ async fn MockRegistry::new(
     @fs.mkdir(pkg_dir, permission=0o755, recursive=true)
 
     // Write manifest.json
-    let manifest_json = manifest.to_json().stringify()
-    @fs.write_file(pkg_dir + "/manifest.json", manifest_json, create=0o644)
+    let manifest_json = ToJson::to_json(manifest).stringify()
+    @fs.write_file(pkg_dir + "/manifest.json", manifest_json, permission=0o644)
   }
   { base_path, }
 }
