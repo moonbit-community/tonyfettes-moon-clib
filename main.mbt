@@ -114,7 +114,7 @@ async fn run_repo_remove(url : String) -> Unit {
     println("Repository '\{url}' is not configured.")
     return
   }
-  let new_config : @types.Config = { repositories: new_repos }
+  let new_config : @types.Config = { repositories: new_repos, }
   @config.save_config(new_config)
   println("Removed repository: \{url}")
 }

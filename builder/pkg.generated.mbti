@@ -16,22 +16,22 @@ pub fn matches_condition(@types.Condition?, String, String) -> Bool
 // Errors
 pub suberror BuildError {
   EmptyRunArray
-  CommandFailed(Int, String)
+  CommandFailed(Int32, String)
 }
 pub impl Show for BuildError
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct BuildContext {
   prefix : String
   destdir : String
   srcdir : String
-  jobs : Int
+  jobs : Int32
   os : String
   arch : String
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for BuildContext
 
 // Type aliases
 
 // Traits
-

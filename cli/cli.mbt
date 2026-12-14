@@ -1,5 +1,6 @@
 ///|
 /// CLI commands for moon-clib
+#derive(Debug, Eq)
 pub(all) enum Command {
   Install(force~ : Bool)
   List
@@ -13,22 +14,23 @@ pub(all) enum Command {
   CacheClean
   Help
   Version
-} derive(Debug, Eq)
+}
 
 ///|
-pub impl Show for Command with output(self, logger) -> Unit {
+pub impl Show for Command with fn output(self, logger) -> Unit {
   logger.write_string(@debug.to_string(self))
 }
 
 ///|
 /// Parsed CLI arguments
+#derive(Debug, Eq)
 pub(all) struct ParsedArgs {
   command : Command
   verbose : Bool
-} derive(Debug, Eq)
+}
 
 ///|
-pub impl Show for ParsedArgs with output(self, logger) -> Unit {
+pub impl Show for ParsedArgs with fn output(self, logger) -> Unit {
   logger.write_string(@debug.to_string(self))
 }
 
@@ -42,7 +44,7 @@ pub suberror ParseError {
 
 ///|
 /// Human-readable error output
-pub impl Show for ParseError with output(
+pub impl Show for ParseError with fn output(
   self : ParseError,
   logger : &@builtin.Logger,
 ) -> Unit {
@@ -77,44 +79,44 @@ pub fn parse_args(args : Array[String]) -> ParsedArgs raise ParseError {
   // Check for help/version flags first (they take precedence)
   for flag in non_verbose_flags {
     match flag {
-      "--help" | "-h" => return { command: Help, verbose }
-      "--version" | "-v" => return { command: Version, verbose }
+      "--help" | "-h" => return { command: Help, verbose, }
+      "--version" | "-v" => return { command: Version, verbose, }
       _ => ()
     }
   }
   // If no positional arguments, it's the Install command
   if positional.is_empty() {
     let force = check_force_flag(non_verbose_flags)
-    return { command: Install(force~), verbose }
+    return { command: Install(force~), verbose, }
   }
   // First positional argument is the subcommand
   let subcommand = positional[0]
   match subcommand {
     "list" => {
       check_no_extra_flags(non_verbose_flags)
-      { command: List, verbose }
+      { command: List, verbose, }
     }
     "info" => {
       check_no_extra_flags(non_verbose_flags)
       if positional.length() < 2 {
         raise MissingArgument("info requires a library name")
       }
-      { command: Info(name=positional[1]), verbose }
+      { command: Info(name=positional[1]), verbose, }
     }
     "remove" => {
       check_no_extra_flags(non_verbose_flags)
       if positional.length() < 2 {
         raise MissingArgument("remove requires a library name")
       }
-      { command: Remove(name=positional[1]), verbose }
+      { command: Remove(name=positional[1]), verbose, }
     }
     "repo" => {
       check_no_extra_flags(non_verbose_flags)
-      { command: parse_repo_subcommand(positional), verbose }
+      { command: parse_repo_subcommand(positional), verbose, }
     }
     "cache" => {
       check_no_extra_flags(non_verbose_flags)
-      { command: parse_cache_subcommand(positional), verbose }
+      { command: parse_cache_subcommand(positional), verbose, }
     }
     _ => raise UnknownCommand(subcommand)
   }

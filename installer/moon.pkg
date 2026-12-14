@@ -1,4 +1,5 @@
 import {
+  "moonbitlang/async",
   "tonyfettes/moon-clib/types",
   "tonyfettes/moon-clib/env",
   "tonyfettes/moon-clib/repository",

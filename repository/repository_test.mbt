@@ -2,7 +2,7 @@
 
 ///|
 /// Counter for unique test directory names
-let test_counter : Ref[Int] = Ref(0)
+let test_counter : Ref[Int32] = Ref(0)
 
 ///|
 /// Create a unique temporary path under /tmp.
@@ -42,7 +42,7 @@ async fn create_git_remote_fixture() -> (String, String) {
     (
       #|{"source":[],"build":[]}
     ),
-    create=0o644,
+    permission=0o644,
   )
 
   run_git_or_fail(["-C", worktree, "add", "."])
@@ -171,7 +171,7 @@ test "Repository show" {
     url: "https://example.com/packages",
     is_local: false,
   }
-  let s = repo.to_string()
+  let s = Show::to_string(repo)
   assert_true(s.contains("https://example.com/packages"))
   assert_true(s.contains("false"))
 }
@@ -197,8 +197,8 @@ async test "find_package empty repos raises error" {
 async test "find_package not found in any repo" {
   // Create repos pointing to non-existent paths
   let repos : Array[@repository.Repository] = [
-    { url: "/tmp/nonexistent-repo-1", is_local: true },
-    { url: "/tmp/nonexistent-repo-2", is_local: true },
+    { url: "/tmp/nonexistent-repo-1", is_local: true, },
+    { url: "/tmp/nonexistent-repo-2", is_local: true, },
   ]
   let result = @repository.find_package(repos, "missing-pkg", "1.0.0") catch {
     @repository.PackageNotFound(name, version) => {

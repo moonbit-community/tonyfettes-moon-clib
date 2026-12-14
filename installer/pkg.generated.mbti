@@ -34,4 +34,3 @@ pub impl Show for InstallerError
 // Type aliases
 
 // Traits
-

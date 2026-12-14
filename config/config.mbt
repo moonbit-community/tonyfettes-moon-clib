@@ -11,7 +11,7 @@ pub suberror ConfigError {
 
 ///|
 /// Human-readable error output
-pub impl Show for ConfigError with output(
+pub impl Show for ConfigError with fn output(
   self : ConfigError,
   logger : &@builtin.Logger,
 ) -> Unit {
@@ -34,7 +34,7 @@ pub async fn load_config() -> @types.Config {
   let content = @fs.read_file(config_path).text() catch {
     _ =>
       // Config file doesn't exist, return default
-      return { repositories: [] }
+      return { repositories: [], }
   }
   let json = @json.parse(content) catch {
     err => raise ParseJson(config_path, "\{err}")
@@ -53,9 +53,9 @@ pub async fn save_config(config : @types.Config) -> Unit {
   @fs.mkdir(config_dir, permission=0o755, recursive=true) catch {
     _ => () // Directory may already exist, ignore error
   }
-  let json = config.to_json()
+  let json = ToJson::to_json(config)
   let content = json.stringify(indent=2)
-  @fs.write_file(config_path, content, create=0o644) catch {
+  @fs.write_file(config_path, content, permission=0o644) catch {
     err => raise WriteFile(config_path, "\{err}")
   }
 }

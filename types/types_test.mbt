@@ -2,7 +2,7 @@
 
 ///|
 fn[T : @json.FromJson + ToJson + Eq] roundtrip(value : T) -> Bool {
-  let json = value.to_json()
+  let json = ToJson::to_json(value)
   let parsed : T = @json.from_json(json) catch { _ => return false }
   parsed == value
 }
@@ -11,28 +11,28 @@ fn[T : @json.FromJson + ToJson + Eq] roundtrip(value : T) -> Bool {
 
 ///|
 test "Condition: empty" {
-  let cond : @types.Condition = { os: None, arch: None }
+  let cond : @types.Condition = { os: None, arch: None, }
   assert_true(roundtrip(cond))
 }
 
 ///|
 test "Condition: os only" {
-  let cond : @types.Condition = { os: Some("linux"), arch: None }
+  let cond : @types.Condition = { os: Some("linux"), arch: None, }
   assert_true(roundtrip(cond))
-  let json = cond.to_json()
+  let json = ToJson::to_json(cond)
   guard json is Object(obj) else { panic() }
   @debug.assert_eq(obj.get("os"), Some(Json::string("linux")))
 }
 
 ///|
 test "Condition: arch only" {
-  let cond : @types.Condition = { os: None, arch: Some("x86_64") }
+  let cond : @types.Condition = { os: None, arch: Some("x86_64"), }
   assert_true(roundtrip(cond))
 }
 
 ///|
 test "Condition: both fields" {
-  let cond : @types.Condition = { os: Some("darwin"), arch: Some("aarch64") }
+  let cond : @types.Condition = { os: Some("darwin"), arch: Some("aarch64"), }
   assert_true(roundtrip(cond))
 }
 
@@ -53,7 +53,7 @@ test "BuildStep: minimal" {
 test "BuildStep: with condition" {
   let step : @types.BuildStep = {
     run: ["./configure", "--prefix=$PREFIX"],
-    when: Some({ os: Some("linux"), arch: None }),
+    when: Some({ os: Some("linux"), arch: None, }),
     env: None,
     cwd: Some("src"),
   }
@@ -62,7 +62,7 @@ test "BuildStep: with condition" {
 
 ///|
 test "BuildStep: with env" {
-  let env : Map[String, String] = {}
+  let env : Map[String, String] = Map([])
   env["CC"] = "clang"
   env["CFLAGS"] = "-O2"
   let step : @types.BuildStep = {
@@ -130,7 +130,7 @@ test "GitSource: JSON uses 'ref' field" {
     shallow: None,
     dest: None,
   }
-  let json = src.to_json()
+  let json = ToJson::to_json(src)
   guard json is Object(obj) else { panic() }
   // Should use "ref" not "ref_" in JSON
   @debug.assert_eq(obj.get("ref"), Some(Json::string("v1.0.0")))
@@ -165,13 +165,13 @@ test "FileSource: with path" {
 
 ///|
 test "LocalSource: full" {
-  let src : @types.LocalSource = { path: "./vendor/lib", dest: Some("vendor") }
+  let src : @types.LocalSource = { path: "./vendor/lib", dest: Some("vendor"), }
   assert_true(roundtrip(src))
 }
 
 ///|
 test "LocalSource: minimal" {
-  let src : @types.LocalSource = { path: "/home/user/lib", dest: None }
+  let src : @types.LocalSource = { path: "/home/user/lib", dest: None, }
   assert_true(roundtrip(src))
 }
 
@@ -185,7 +185,7 @@ test "Source: Tarball serializes with type field" {
     strip_components: None,
     dest: None,
   })
-  let json = src.to_json()
+  let json = ToJson::to_json(src)
   guard json is Object(obj) else { panic() }
   @debug.assert_eq(obj.get("type"), Some(Json::string("tarball")))
   @debug.assert_eq(
@@ -202,7 +202,7 @@ test "Source: Git serializes with type field" {
     shallow: None,
     dest: None,
   })
-  let json = src.to_json()
+  let json = ToJson::to_json(src)
   guard json is Object(obj) else { panic() }
   @debug.assert_eq(obj.get("type"), Some(Json::string("git")))
   @debug.assert_eq(obj.get("ref"), Some(Json::string("v1.0")))
@@ -216,7 +216,7 @@ test "Source: File serializes with type field" {
     sha256: None,
     dest: None,
   })
-  let json = src.to_json()
+  let json = ToJson::to_json(src)
   guard json is Object(obj) else { panic() }
   @debug.assert_eq(obj.get("type"), Some(Json::string("file")))
 }
@@ -227,7 +227,7 @@ test "Source: Local serializes with type field" {
     path: "./vendor",
     dest: None,
   })
-  let json = src.to_json()
+  let json = ToJson::to_json(src)
   guard json is Object(obj) else { panic() }
   @debug.assert_eq(obj.get("type"), Some(Json::string("local")))
 }
@@ -321,7 +321,7 @@ test "Source: unknown type error" {
 
 ///|
 test "PackageManifest: full example from DESIGN.md" {
-  let deps : Map[String, String] = {}
+  let deps : Map[String, String] = Map([])
   deps["zlib"] = "1.3.1"
   let manifest : @types.PackageManifest = {
     description: Some("A C library for asynchronous DNS requests"),
@@ -377,11 +377,11 @@ test "PackageManifest: minimal" {
 
 ///|
 test "ProjectDependencies: roundtrip" {
-  let deps : Map[String, String] = {}
+  let deps : Map[String, String] = Map([])
   deps["c-ares"] = "1.24.0"
   deps["openssl"] = "3.2.0"
   deps["zlib"] = "1.3.1"
-  let proj : @types.ProjectDependencies = { dependencies: deps }
+  let proj : @types.ProjectDependencies = { dependencies: deps, }
   assert_true(roundtrip(proj))
 }
 
@@ -399,7 +399,7 @@ test "Config: roundtrip" {
 
 ///|
 test "Config: empty" {
-  let config : @types.Config = { repositories: [] }
+  let config : @types.Config = { repositories: [], }
   assert_true(roundtrip(config))
 }
 
@@ -419,7 +419,7 @@ test "InstalledLibrary: roundtrip" {
 
 ///|
 test "InstallManifest: roundtrip" {
-  let libs : Map[String, @types.InstalledLibrary] = {}
+  let libs : Map[String, @types.InstalledLibrary] = Map([])
   libs["c-ares"] = {
     version: "1.24.0",
     installed_at: "2024-01-15T10:30:00Z",
@@ -430,13 +430,13 @@ test "InstallManifest: roundtrip" {
     installed_at: "2024-01-15T10:31:00Z",
     files: ["lib/libz.so", "include/zlib.h"],
   }
-  let manifest : @types.InstallManifest = { installed: libs }
+  let manifest : @types.InstallManifest = { installed: libs, }
   assert_true(roundtrip(manifest))
 }
 
 ///|
 test "InstallManifest: empty" {
-  let manifest : @types.InstallManifest = { installed: {} }
+  let manifest : @types.InstallManifest = { installed: {}, }
   assert_true(roundtrip(manifest))
 }
 

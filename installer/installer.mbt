@@ -16,7 +16,7 @@ pub suberror InstallerError {
 
 ///|
 /// Human-readable error output
-pub impl Show for InstallerError with output(
+pub impl Show for InstallerError with fn output(
   self : InstallerError,
   logger : &@builtin.Logger,
 ) -> Unit {
@@ -84,7 +84,7 @@ async fn ensure_parent_dir(path : String) -> Unit {
   }
   if last_slash > 0 {
     // Build the parent path
-    let builder = StringBuilder::new()
+    let builder = StringBuilder::StringBuilder()
     for i = 0; i < last_slash; i = i + 1 {
       builder.write_char(path[i].to_int().unsafe_to_char())
     }
@@ -101,7 +101,7 @@ pub async fn load_install_manifest() -> @types.InstallManifest {
   let manifest_path = get_manifest_path()
   if !file_exists(manifest_path) {
     // Return empty manifest if file doesn't exist
-    return { installed: {} }
+    return { installed: {}, }
   }
   let content = @fs.read_file(manifest_path).text() catch {
     err => raise ReadManifest(manifest_path, "\{err}")
@@ -120,9 +120,9 @@ pub async fn save_install_manifest(manifest : @types.InstallManifest) -> Unit {
   let manifest_path = get_manifest_path()
   // Ensure the parent directory exists
   ensure_parent_dir(manifest_path)
-  let json = manifest.to_json()
+  let json = ToJson::to_json(manifest)
   let text = json.stringify()
-  @fs.write_file(manifest_path, text, create=0o644) catch {
+  @fs.write_file(manifest_path, text, permission=0o644) catch {
     err => raise WriteManifest(manifest_path, "\{err}")
   }
 }
@@ -282,44 +282,27 @@ async fn build_from_source(
   ensure_dir(srcdir)
   // Create temp destdir
   let destdir = create_temp_destdir()
-  let installed_files : Array[String] = try {
-    // Fetch sources
-    @source.fetch_sources(manifest.source, srcdir, repo, name, version)
-    // Build context
-    let jobs = @env.get_jobs()
-    let os = @env.get_os()
-    let arch = @env.get_arch()
-    let ctx : @builder.BuildContext = {
-      prefix,
-      destdir,
-      srcdir,
-      jobs,
-      os,
-      arch,
-    }
-    // Execute build
-    @builder.execute_build(manifest.build, ctx)
-    // Collect installed files from destdir
-    let files = collect_installed_files(destdir, prefix)
-    // Save to cache (cache the prefix-relative contents)
-    let mut install_root = compute_install_root(destdir, prefix)
-    if !dir_exists(install_root) {
-      install_root = destdir
-    }
-    @cache.save_to_cache(name, version, install_root)
-    // Copy files to prefix
-    copy_files_to_prefix(destdir, prefix)
-    files
-  } catch {
-    err => {
-      // Clean up temp directory on error
-      remove_temp_dir(destdir)
-      raise err
-    }
+  defer @async.protect_from_cancel(() => remove_temp_dir(destdir))
+  // Fetch sources
+  @source.fetch_sources(manifest.source, srcdir, repo, name, version)
+  // Build context
+  let jobs = @env.get_jobs()
+  let os = @env.get_os()
+  let arch = @env.get_arch()
+  let ctx : @builder.BuildContext = { prefix, destdir, srcdir, jobs, os, arch, }
+  // Execute build
+  @builder.execute_build(manifest.build, ctx)
+  // Collect installed files from destdir
+  let files = collect_installed_files(destdir, prefix)
+  // Save to cache (cache the prefix-relative contents)
+  let mut install_root = compute_install_root(destdir, prefix)
+  if !dir_exists(install_root) {
+    install_root = destdir
   }
-  // Clean up temp directory
-  remove_temp_dir(destdir)
-  installed_files
+  @cache.save_to_cache(name, version, install_root)
+  // Copy files to prefix
+  copy_files_to_prefix(destdir, prefix)
+  files
 }
 
 ///| Install a package.

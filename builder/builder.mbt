@@ -1,16 +1,17 @@
 ///|
 /// Build context containing all variables for expansion
+#derive(Debug, Eq)
 pub(all) struct BuildContext {
   prefix : String // $MOON_HOME
   destdir : String // Temp staging directory
   srcdir : String // Source directory
-  jobs : Int // Parallel job count
+  jobs : Int32 // Parallel job count
   os : String // Current OS
   arch : String // Current architecture
-} derive(Debug, Eq)
+}
 
 ///|
-pub impl Show for BuildContext with output(self, logger) -> Unit {
+pub impl Show for BuildContext with fn output(self, logger) -> Unit {
   logger.write_string(@debug.to_string(self))
 }
 
@@ -18,12 +19,12 @@ pub impl Show for BuildContext with output(self, logger) -> Unit {
 /// Error type for builder operations
 pub suberror BuildError {
   EmptyRunArray
-  CommandFailed(Int, String)
+  CommandFailed(Int32, String)
 }
 
 ///|
 /// Human-readable error output
-pub impl Show for BuildError with output(
+pub impl Show for BuildError with fn output(
   self : BuildError,
   logger : &@builtin.Logger,
 ) -> Unit {
@@ -39,7 +40,7 @@ pub impl Show for BuildError with output(
 ///|
 /// Replaces ${VAR} patterns with their corresponding values.
 pub fn expand_variables(s : String, ctx : BuildContext) -> String {
-  let result = StringBuilder::new()
+  let result = StringBuilder::StringBuilder()
   let chars = s.to_array()
   let len = chars.length()
   let mut i = 0
@@ -53,7 +54,7 @@ pub fn expand_variables(s : String, ctx : BuildContext) -> String {
       }
       if end < len {
         // Extract variable name from chars
-        let var_builder = StringBuilder::new()
+        let var_builder = StringBuilder::StringBuilder()
         for j = start; j < end; j = j + 1 {
           var_builder.write_char(chars[j])
         }
@@ -160,7 +161,7 @@ pub async fn execute_build(
     let extra_env : Map[String, String] = match step.env {
       None => {}
       Some(env) => {
-        let expanded : Map[String, String] = {}
+        let expanded : Map[String, String] = Map([])
         for key, value in env {
           expanded[key] = expand_variables(value, ctx)
         }
@@ -172,7 +173,7 @@ pub async fn execute_build(
     let exit_code = @process.run(
       cmd,
       args[:],
-      cwd?=cwd.map(fn(s) { s.view() }),
+      cwd?=cwd.map(s => s[:]),
       extra_env~,
     )
     if exit_code != 0 {

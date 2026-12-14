@@ -281,7 +281,7 @@ test "parse_args: --force before subcommand works" {
 ///|
 test "Command: Show derive works" {
   let cmd : @cli.Command = @cli.Command::Install(force=true)
-  let s = cmd.to_string()
+  let s = Show::to_string(cmd)
   assert_true(s.contains("Install"))
 }
 

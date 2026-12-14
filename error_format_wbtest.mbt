@@ -34,7 +34,7 @@ async test "format_error: verbose details" {
     arch: "x86_64",
   }
   let steps : Array[@types.BuildStep] = [
-    { run: ["false"], when: None, env: None, cwd: None },
+    { run: ["false"], when: None, env: None, cwd: None, },
   ]
   let result : Result[Unit, Error] = Ok(@builder.execute_build(steps, ctx)) catch {
     err => Err(err)

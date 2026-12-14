@@ -123,59 +123,59 @@ test "matches_condition: None condition always matches" {
 
 ///|
 test "matches_condition: os only - match" {
-  let cond : @types.Condition = { os: Some("linux"), arch: None }
+  let cond : @types.Condition = { os: Some("linux"), arch: None, }
   assert_true(@builder.matches_condition(Some(cond), "linux", "x86_64"))
   assert_true(@builder.matches_condition(Some(cond), "linux", "aarch64"))
 }
 
 ///|
 test "matches_condition: os only - no match" {
-  let cond : @types.Condition = { os: Some("linux"), arch: None }
+  let cond : @types.Condition = { os: Some("linux"), arch: None, }
   assert_false(@builder.matches_condition(Some(cond), "darwin", "x86_64"))
   assert_false(@builder.matches_condition(Some(cond), "windows", "x86_64"))
 }
 
 ///|
 test "matches_condition: arch only - match" {
-  let cond : @types.Condition = { os: None, arch: Some("x86_64") }
+  let cond : @types.Condition = { os: None, arch: Some("x86_64"), }
   assert_true(@builder.matches_condition(Some(cond), "linux", "x86_64"))
   assert_true(@builder.matches_condition(Some(cond), "darwin", "x86_64"))
 }
 
 ///|
 test "matches_condition: arch only - no match" {
-  let cond : @types.Condition = { os: None, arch: Some("x86_64") }
+  let cond : @types.Condition = { os: None, arch: Some("x86_64"), }
   assert_false(@builder.matches_condition(Some(cond), "linux", "aarch64"))
   assert_false(@builder.matches_condition(Some(cond), "darwin", "aarch64"))
 }
 
 ///|
 test "matches_condition: both - match" {
-  let cond : @types.Condition = { os: Some("darwin"), arch: Some("aarch64") }
+  let cond : @types.Condition = { os: Some("darwin"), arch: Some("aarch64"), }
   assert_true(@builder.matches_condition(Some(cond), "darwin", "aarch64"))
 }
 
 ///|
 test "matches_condition: both - os matches arch does not" {
-  let cond : @types.Condition = { os: Some("darwin"), arch: Some("aarch64") }
+  let cond : @types.Condition = { os: Some("darwin"), arch: Some("aarch64"), }
   assert_false(@builder.matches_condition(Some(cond), "darwin", "x86_64"))
 }
 
 ///|
 test "matches_condition: both - arch matches os does not" {
-  let cond : @types.Condition = { os: Some("darwin"), arch: Some("aarch64") }
+  let cond : @types.Condition = { os: Some("darwin"), arch: Some("aarch64"), }
   assert_false(@builder.matches_condition(Some(cond), "linux", "aarch64"))
 }
 
 ///|
 test "matches_condition: both - neither matches" {
-  let cond : @types.Condition = { os: Some("darwin"), arch: Some("aarch64") }
+  let cond : @types.Condition = { os: Some("darwin"), arch: Some("aarch64"), }
   assert_false(@builder.matches_condition(Some(cond), "linux", "x86_64"))
 }
 
 ///|
 test "matches_condition: empty condition (both None) always matches" {
-  let cond : @types.Condition = { os: None, arch: None }
+  let cond : @types.Condition = { os: None, arch: None, }
   assert_true(@builder.matches_condition(Some(cond), "linux", "x86_64"))
   assert_true(@builder.matches_condition(Some(cond), "darwin", "aarch64"))
 }
@@ -196,7 +196,7 @@ async test "execute_build: simple command" {
     arch: "x86_64",
   }
   let steps : Array[@types.BuildStep] = [
-    { run: ["true"], when: None, env: None, cwd: None },
+    { run: ["true"], when: None, env: None, cwd: None, },
   ]
   @builder.execute_build(steps, ctx)
 }
@@ -214,7 +214,7 @@ async test "execute_build: variable expansion in command" {
   }
   // Use echo to verify variables are expanded
   let steps : Array[@types.BuildStep] = [
-    { run: ["sh", "-c", "test ${JOBS} = 4"], when: None, env: None, cwd: None },
+    { run: ["sh", "-c", "test ${JOBS} = 4"], when: None, env: None, cwd: None, },
   ]
   @builder.execute_build(steps, ctx)
 }
@@ -230,7 +230,7 @@ async test "execute_build: variable expansion in env" {
     os: "linux",
     arch: "x86_64",
   }
-  let env : Map[String, String] = {}
+  let env : Map[String, String] = Map([])
   env["CPPFLAGS"] = "-I${PREFIX}/include"
   let steps : Array[@types.BuildStep] = [
     {
@@ -258,7 +258,7 @@ async test "execute_build: condition skips step" {
   let steps : Array[@types.BuildStep] = [
     {
       run: ["false"], // Would fail if executed
-      when: Some({ os: Some("darwin"), arch: None }),
+      when: Some({ os: Some("darwin"), arch: None, }),
       env: None,
       cwd: None,
     },
@@ -280,7 +280,7 @@ async test "execute_build: condition runs matching step" {
   let steps : Array[@types.BuildStep] = [
     {
       run: ["true"],
-      when: Some({ os: Some("linux"), arch: None }),
+      when: Some({ os: Some("linux"), arch: None, }),
       env: None,
       cwd: None,
     },
@@ -323,7 +323,7 @@ async test "execute_build: raises on failure" {
     arch: "x86_64",
   }
   let steps : Array[@types.BuildStep] = [
-    { run: ["false"], when: None, env: None, cwd: None },
+    { run: ["false"], when: None, env: None, cwd: None, },
   ]
   let result : Result[Unit, Error] = try {
     @builder.execute_build(steps, ctx)
@@ -346,9 +346,9 @@ async test "execute_build: multiple steps" {
     arch: "x86_64",
   }
   let steps : Array[@types.BuildStep] = [
-    { run: ["true"], when: None, env: None, cwd: None },
-    { run: ["true"], when: None, env: None, cwd: None },
-    { run: ["true"], when: None, env: None, cwd: None },
+    { run: ["true"], when: None, env: None, cwd: None, },
+    { run: ["true"], when: None, env: None, cwd: None, },
+    { run: ["true"], when: None, env: None, cwd: None, },
   ]
   @builder.execute_build(steps, ctx)
 }
@@ -379,7 +379,7 @@ async test "execute_build: with env" {
     os: "linux",
     arch: "x86_64",
   }
-  let env : Map[String, String] = {}
+  let env : Map[String, String] = Map([])
   env["MY_VAR"] = "hello"
   let steps : Array[@types.BuildStep] = [
     {

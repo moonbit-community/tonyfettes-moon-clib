@@ -19,15 +19,15 @@ pub suberror ResolverError {
 pub impl Show for ResolverError
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct ResolvedPackage {
   name : String
   version : String
   manifest : @types.PackageManifest
   repository : @repository.Repository
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for ResolvedPackage
 
 // Type aliases
 
 // Traits
-

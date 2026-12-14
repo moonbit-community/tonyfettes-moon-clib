@@ -24,7 +24,7 @@ pub fn derive_dest_from_url(url : String) -> String {
   let filename = if last_slash >= 0 {
     // There's a slash, take everything after it
     if last_slash + 1 < url.length() {
-      let builder = StringBuilder::new()
+      let builder = StringBuilder::StringBuilder()
       for i = last_slash + 1; i < url.length(); i = i + 1 {
         builder.write_char(url[i].to_int().unsafe_to_char())
       }
@@ -54,7 +54,7 @@ pub fn derive_dest_from_path(path : String) -> String {
   if last_slash >= 0 {
     // There's a slash, take everything after it
     if last_slash + 1 < path.length() {
-      let builder = StringBuilder::new()
+      let builder = StringBuilder::StringBuilder()
       for i = last_slash + 1; i < path.length(); i = i + 1 {
         builder.write_char(path[i].to_int().unsafe_to_char())
       }
@@ -81,7 +81,7 @@ pub fn strip_extensions(filename : String) -> String {
     if result.has_suffix(ext) {
       // Build the substring without the extension
       let new_len = result.length() - ext.length()
-      let builder = StringBuilder::new()
+      let builder = StringBuilder::StringBuilder()
       for i = 0; i < new_len; i = i + 1 {
         builder.write_char(result[i].to_int().unsafe_to_char())
       }
@@ -233,7 +233,7 @@ pub async fn fetch_file(
       let bytes = @repository.fetch_package_file(repo, name, version, path) catch {
         err => raise FetchError("Failed to fetch package file \{path}: \{err}")
       }
-      @fs.write_file(dest, bytes, create=0o644) catch {
+      @fs.write_file(dest, bytes, permission=0o644) catch {
         err => raise FetchError("Failed to write file \{dest}: \{err}")
       }
     }
@@ -271,7 +271,7 @@ async fn ensure_parent_dir(path : String) -> Unit {
   }
   if last_slash > 0 {
     // Build the parent path
-    let builder = StringBuilder::new()
+    let builder = StringBuilder::StringBuilder()
     for i = 0; i < last_slash; i = i + 1 {
       builder.write_char(path[i].to_int().unsafe_to_char())
     }

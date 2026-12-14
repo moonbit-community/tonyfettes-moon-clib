@@ -11,4 +11,3 @@ pub fn format_error(Error, Bool) -> (String, Array[String], String?)
 // Type aliases
 
 // Traits
-
