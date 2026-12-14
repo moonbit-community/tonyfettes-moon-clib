@@ -42,7 +42,7 @@ async fn create_git_remote_fixture() -> (String, String) {
     (
       #|{"source":[],"build":[]}
     ),
-    create=0o644,
+    permission=0o644,
   )
 
   run_git_or_fail(["-C", worktree, "add", "."])
@@ -171,7 +171,7 @@ test "Repository show" {
     url: "https://example.com/packages",
     is_local: false,
   }
-  let s = repo.to_string()
+  let s = Show::to_string(repo)
   assert_true(s.contains("https://example.com/packages"))
   assert_true(s.contains("false"))
 }

@@ -233,7 +233,7 @@ pub async fn fetch_file(
       let bytes = @repository.fetch_package_file(repo, name, version, path) catch {
         err => raise FetchError("Failed to fetch package file \{path}: \{err}")
       }
-      @fs.write_file(dest, bytes, create=0o644) catch {
+      @fs.write_file(dest, bytes, permission=0o644) catch {
         err => raise FetchError("Failed to write file \{dest}: \{err}")
       }
     }

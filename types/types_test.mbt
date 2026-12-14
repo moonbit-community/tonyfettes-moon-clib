@@ -2,7 +2,7 @@
 
 ///|
 fn[T : @json.FromJson + ToJson + Eq] roundtrip(value : T) -> Bool {
-  let json = value.to_json()
+  let json = ToJson::to_json(value)
   let parsed : T = @json.from_json(json) catch { _ => return false }
   parsed == value
 }
@@ -19,7 +19,7 @@ test "Condition: empty" {
 test "Condition: os only" {
   let cond : @types.Condition = { os: Some("linux"), arch: None }
   assert_true(roundtrip(cond))
-  let json = cond.to_json()
+  let json = ToJson::to_json(cond)
   guard json is Object(obj) else { panic() }
   @debug.assert_eq(obj.get("os"), Some(Json::string("linux")))
 }
@@ -130,7 +130,7 @@ test "GitSource: JSON uses 'ref' field" {
     shallow: None,
     dest: None,
   }
-  let json = src.to_json()
+  let json = ToJson::to_json(src)
   guard json is Object(obj) else { panic() }
   // Should use "ref" not "ref_" in JSON
   @debug.assert_eq(obj.get("ref"), Some(Json::string("v1.0.0")))
@@ -185,7 +185,7 @@ test "Source: Tarball serializes with type field" {
     strip_components: None,
     dest: None,
   })
-  let json = src.to_json()
+  let json = ToJson::to_json(src)
   guard json is Object(obj) else { panic() }
   @debug.assert_eq(obj.get("type"), Some(Json::string("tarball")))
   @debug.assert_eq(
@@ -202,7 +202,7 @@ test "Source: Git serializes with type field" {
     shallow: None,
     dest: None,
   })
-  let json = src.to_json()
+  let json = ToJson::to_json(src)
   guard json is Object(obj) else { panic() }
   @debug.assert_eq(obj.get("type"), Some(Json::string("git")))
   @debug.assert_eq(obj.get("ref"), Some(Json::string("v1.0")))
@@ -216,7 +216,7 @@ test "Source: File serializes with type field" {
     sha256: None,
     dest: None,
   })
-  let json = src.to_json()
+  let json = ToJson::to_json(src)
   guard json is Object(obj) else { panic() }
   @debug.assert_eq(obj.get("type"), Some(Json::string("file")))
 }
@@ -227,7 +227,7 @@ test "Source: Local serializes with type field" {
     path: "./vendor",
     dest: None,
   })
-  let json = src.to_json()
+  let json = ToJson::to_json(src)
   guard json is Object(obj) else { panic() }
   @debug.assert_eq(obj.get("type"), Some(Json::string("local")))
 }

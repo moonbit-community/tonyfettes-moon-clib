@@ -53,9 +53,9 @@ pub async fn save_config(config : @types.Config) -> Unit {
   @fs.mkdir(config_dir, permission=0o755, recursive=true) catch {
     _ => () // Directory may already exist, ignore error
   }
-  let json = config.to_json()
+  let json = ToJson::to_json(config)
   let content = json.stringify(indent=2)
-  @fs.write_file(config_path, content, create=0o644) catch {
+  @fs.write_file(config_path, content, permission=0o644) catch {
     err => raise WriteFile(config_path, "\{err}")
   }
 }

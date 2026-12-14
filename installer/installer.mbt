@@ -120,9 +120,9 @@ pub async fn save_install_manifest(manifest : @types.InstallManifest) -> Unit {
   let manifest_path = get_manifest_path()
   // Ensure the parent directory exists
   ensure_parent_dir(manifest_path)
-  let json = manifest.to_json()
+  let json = ToJson::to_json(manifest)
   let text = json.stringify()
-  @fs.write_file(manifest_path, text, create=0o644) catch {
+  @fs.write_file(manifest_path, text, permission=0o644) catch {
     err => raise WriteManifest(manifest_path, "\{err}")
   }
 }
