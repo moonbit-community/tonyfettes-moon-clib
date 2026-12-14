@@ -11,75 +11,84 @@ import {
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct BuildStep {
   run : Array[String]
   when : Condition?
   env : Map[String, String]?
   cwd : String?
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for BuildStep
-pub impl ToJson for BuildStep
 pub impl @json.FromJson for BuildStep
+pub impl @json.ToJson for BuildStep
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Condition {
   os : String?
   arch : String?
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for Condition
-pub impl ToJson for Condition
 pub impl @json.FromJson for Condition
+pub impl @json.ToJson for Condition
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Config {
   repositories : Array[String]
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for Config
-pub impl ToJson for Config
 pub impl @json.FromJson for Config
+pub impl @json.ToJson for Config
 
+#derive(Eq, @debug.Debug)
 pub(all) struct FileSource {
   url : String?
   path : String?
   sha256 : String?
   dest : String?
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for FileSource
-pub impl ToJson for FileSource
 pub impl @json.FromJson for FileSource
+pub impl @json.ToJson for FileSource
 
+#derive(Eq, @debug.Debug)
 pub(all) struct GitSource {
   url : String
   ref_ : String
   shallow : Bool?
   dest : String?
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for GitSource
-pub impl ToJson for GitSource
 pub impl @json.FromJson for GitSource
+pub impl @json.ToJson for GitSource
 
+#derive(Eq, @debug.Debug)
 pub(all) struct InstallManifest {
   installed : Map[String, InstalledLibrary]
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for InstallManifest
-pub impl ToJson for InstallManifest
 pub impl @json.FromJson for InstallManifest
+pub impl @json.ToJson for InstallManifest
 
+#derive(Eq, @debug.Debug)
 pub(all) struct InstalledLibrary {
   version : String
   installed_at : String
   files : Array[String]
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for InstalledLibrary
-pub impl ToJson for InstalledLibrary
 pub impl @json.FromJson for InstalledLibrary
+pub impl @json.ToJson for InstalledLibrary
 
+#derive(Eq, @debug.Debug)
 pub(all) struct LocalSource {
   path : String
   dest : String?
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for LocalSource
-pub impl ToJson for LocalSource
 pub impl @json.FromJson for LocalSource
+pub impl @json.ToJson for LocalSource
 
+#derive(Eq, @debug.Debug)
 pub(all) struct PackageManifest {
   description : String?
   author : String?
@@ -88,39 +97,41 @@ pub(all) struct PackageManifest {
   source : Array[Source]
   dependencies : Map[String, String]?
   build : Array[BuildStep]
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for PackageManifest
-pub impl ToJson for PackageManifest
 pub impl @json.FromJson for PackageManifest
+pub impl @json.ToJson for PackageManifest
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ProjectDependencies {
   dependencies : Map[String, String]
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for ProjectDependencies
-pub impl ToJson for ProjectDependencies
 pub impl @json.FromJson for ProjectDependencies
+pub impl @json.ToJson for ProjectDependencies
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Source {
   Tarball(TarballSource)
   Git(GitSource)
   File(FileSource)
   Local(LocalSource)
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for Source
-pub impl ToJson for Source
 pub impl @json.FromJson for Source
+pub impl @json.ToJson for Source
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TarballSource {
   url : String
   sha256 : String?
-  strip_components : Int?
+  strip_components : Int32?
   dest : String?
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for TarballSource
-pub impl ToJson for TarballSource
 pub impl @json.FromJson for TarballSource
+pub impl @json.ToJson for TarballSource
 
 // Type aliases
 
 // Traits
-

@@ -11,7 +11,7 @@ pub suberror ConfigError {
 
 ///|
 /// Human-readable error output
-pub impl Show for ConfigError with output(
+pub impl Show for ConfigError with fn output(
   self : ConfigError,
   logger : &@builtin.Logger,
 ) -> Unit {
@@ -34,7 +34,7 @@ pub async fn load_config() -> @types.Config {
   let content = @fs.read_file(config_path).text() catch {
     _ =>
       // Config file doesn't exist, return default
-      return { repositories: [] }
+      return { repositories: [], }
   }
   let json = @json.parse(content) catch {
     err => raise ParseJson(config_path, "\{err}")

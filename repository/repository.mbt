@@ -10,7 +10,7 @@ pub suberror RepositoryError {
 
 ///|
 /// Human-readable error output
-pub impl Show for RepositoryError with output(
+pub impl Show for RepositoryError with fn output(
   self : RepositoryError,
   logger : &@builtin.Logger,
 ) -> Unit {
@@ -25,13 +25,14 @@ pub impl Show for RepositoryError with output(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct Repository {
   url : String
   is_local : Bool
-} derive(Debug, Eq)
+}
 
 ///|
-pub impl Show for Repository with output(self, logger) -> Unit {
+pub impl Show for Repository with fn output(self, logger) -> Unit {
   logger.write_string(@debug.to_string(self))
 }
 
@@ -40,7 +41,7 @@ pub impl Show for Repository with output(self, logger) -> Unit {
 /// Detects if the path is local by checking if it exists and is a directory.
 pub async fn Repository::new(url : String) -> Repository {
   let is_local = if @fs.exists(url) { is_directory(url) } else { false }
-  { url, is_local }
+  { url, is_local, }
 }
 
 ///|
@@ -73,10 +74,10 @@ pub async fn resolve_repository(url : String) -> Repository {
     if !is_directory(url) {
       raise FetchError("Repository path is not a directory: \{url}")
     }
-    return { url, is_local: true }
+    return { url, is_local: true, }
   }
   let mirror_path = sync_git_repository(url)
-  { url: mirror_path, is_local: true }
+  { url: mirror_path, is_local: true, }
 }
 
 ///|
@@ -194,7 +195,7 @@ async fn is_directory(path : String) -> Bool {
 
 ///|
 /// Run a git command and return (exit_code, trimmed_stderr_stdout).
-async fn run_git(args : FixedArray[String]) -> (Int, String) {
+async fn run_git(args : FixedArray[String]) -> (Int32, String) {
   let (exit_code, output) = @process.collect_stdout("git", args[:])
   let message = output.text().trim(char_set="\n\r ").to_owned()
   (exit_code, message)
@@ -280,7 +281,7 @@ fn strip_trailing_slash(text : String) -> String {
   if text.length() <= 1 {
     return text
   }
-  let builder = StringBuilder::new()
+  let builder = StringBuilder::StringBuilder()
   for i = 0; i < text.length() - 1; i = i + 1 {
     builder.write_char(text[i].to_int().unsafe_to_char())
   }

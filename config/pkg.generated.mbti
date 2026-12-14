@@ -28,4 +28,3 @@ pub impl Show for ConfigError
 // Type aliases
 
 // Traits
-

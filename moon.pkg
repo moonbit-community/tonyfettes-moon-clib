@@ -1,3 +1,5 @@
+pkgtype(kind: "executable")
+
 import {
   "tonyfettes/moon-clib/types",
   "tonyfettes/moon-clib/cli",
@@ -7,13 +9,12 @@ import {
   "tonyfettes/moon-clib/resolver",
   "tonyfettes/moon-clib/installer",
   "tonyfettes/moon-clib/cache",
-  "moonbitlang/async",
   "moonbitlang/core/builtin",
   "moonbitlang/core/env",
 }
 
 supported_targets = "native"
 
-options(
-  "is-main": true,
-)
+import {
+  "moonbitlang/async",
+} for "wbtest"
