@@ -2,7 +2,7 @@
 
 ///|
 /// Counter for unique test directory names
-let test_counter : Ref[Int] = Ref(0)
+let test_counter : Ref[Int32] = Ref(0)
 
 ///|
 /// Helper to create a simple manifest with optional dependencies
@@ -41,8 +41,8 @@ fn parse_key(key : String) -> (String, String)? {
     return None
   }
   // Extract name and version character by character
-  let name_buf = StringBuilder::new()
-  let version_buf = StringBuilder::new()
+  let name_buf = StringBuilder::StringBuilder()
+  let version_buf = StringBuilder::StringBuilder()
   for i = 0; i < key.length(); i = i + 1 {
     if i < at_pos {
       name_buf.write_char(key[i].to_int().unsafe_to_char())
@@ -99,7 +99,10 @@ async fn MockRegistry::cleanup(self : MockRegistry) -> Unit {
 
 ///|
 /// Get index of package in result by name
-fn find_index(result : Array[@resolver.ResolvedPackage], name : String) -> Int {
+fn find_index(
+  result : Array[@resolver.ResolvedPackage],
+  name : String,
+) -> Int32 {
   for i = 0; i < result.length(); i = i + 1 {
     if result[i].name == name {
       return i
@@ -112,11 +115,11 @@ fn find_index(result : Array[@resolver.ResolvedPackage], name : String) -> Int {
 
 ///|
 async test "resolve: single package no deps" {
-  let packages : Map[String, @types.PackageManifest] = {}
+  let packages : Map[String, @types.PackageManifest] = Map([])
   packages["zlib@1.0.0"] = make_manifest(None)
   let registry = MockRegistry::new(packages)
   let repo = registry.repository()
-  let deps : Map[String, String] = {}
+  let deps : Map[String, String] = Map([])
   deps["zlib"] = "1.0.0"
   let result = @resolver.resolve_dependencies(deps, [repo])
   assert_eq(result.length(), 1)
@@ -129,23 +132,23 @@ async test "resolve: single package no deps" {
 
 ///|
 async test "resolve: linear chain A -> B -> C" {
-  let packages : Map[String, @types.PackageManifest] = {}
+  let packages : Map[String, @types.PackageManifest] = Map([])
 
   // C has no deps
   packages["C@1.0.0"] = make_manifest(None)
 
   // B depends on C
-  let b_deps : Map[String, String] = {}
+  let b_deps : Map[String, String] = Map([])
   b_deps["C"] = "1.0.0"
   packages["B@1.0.0"] = make_manifest(Some(b_deps))
 
   // A depends on B
-  let a_deps : Map[String, String] = {}
+  let a_deps : Map[String, String] = Map([])
   a_deps["B"] = "1.0.0"
   packages["A@1.0.0"] = make_manifest(Some(a_deps))
   let registry = MockRegistry::new(packages)
   let repo = registry.repository()
-  let deps : Map[String, String] = {}
+  let deps : Map[String, String] = Map([])
   deps["A"] = "1.0.0"
   let result = @resolver.resolve_dependencies(deps, [repo])
 
@@ -168,29 +171,29 @@ async test "resolve: linear chain A -> B -> C" {
 
 ///|
 async test "resolve: diamond dependency" {
-  let packages : Map[String, @types.PackageManifest] = {}
+  let packages : Map[String, @types.PackageManifest] = Map([])
 
   // D has no deps (the common dependency)
   packages["D@1.0.0"] = make_manifest(None)
 
   // B depends on D
-  let b_deps : Map[String, String] = {}
+  let b_deps : Map[String, String] = Map([])
   b_deps["D"] = "1.0.0"
   packages["B@1.0.0"] = make_manifest(Some(b_deps))
 
   // C depends on D
-  let c_deps : Map[String, String] = {}
+  let c_deps : Map[String, String] = Map([])
   c_deps["D"] = "1.0.0"
   packages["C@1.0.0"] = make_manifest(Some(c_deps))
 
   // A depends on B and C
-  let a_deps : Map[String, String] = {}
+  let a_deps : Map[String, String] = Map([])
   a_deps["B"] = "1.0.0"
   a_deps["C"] = "1.0.0"
   packages["A@1.0.0"] = make_manifest(Some(a_deps))
   let registry = MockRegistry::new(packages)
   let repo = registry.repository()
-  let deps : Map[String, String] = {}
+  let deps : Map[String, String] = Map([])
   deps["A"] = "1.0.0"
   let result = @resolver.resolve_dependencies(deps, [repo])
 
@@ -218,20 +221,20 @@ async test "resolve: diamond dependency" {
 
 ///|
 async test "resolve: circular dependency error" {
-  let packages : Map[String, @types.PackageManifest] = {}
+  let packages : Map[String, @types.PackageManifest] = Map([])
 
   // B depends on A (creates cycle)
-  let b_deps : Map[String, String] = {}
+  let b_deps : Map[String, String] = Map([])
   b_deps["A"] = "1.0.0"
   packages["B@1.0.0"] = make_manifest(Some(b_deps))
 
   // A depends on B
-  let a_deps : Map[String, String] = {}
+  let a_deps : Map[String, String] = Map([])
   a_deps["B"] = "1.0.0"
   packages["A@1.0.0"] = make_manifest(Some(a_deps))
   let registry = MockRegistry::new(packages)
   let repo = registry.repository()
-  let deps : Map[String, String] = {}
+  let deps : Map[String, String] = Map([])
   deps["A"] = "1.0.0"
   let result : Result[Array[@resolver.ResolvedPackage], Error] = Ok(
     @resolver.resolve_dependencies(deps, [repo]),
@@ -248,12 +251,12 @@ async test "resolve: circular dependency error" {
 
 ///|
 async test "resolve: package not found error" {
-  let packages : Map[String, @types.PackageManifest] = {}
+  let packages : Map[String, @types.PackageManifest] = Map([])
   // Empty registry
 
   let registry = MockRegistry::new(packages)
   let repo = registry.repository()
-  let deps : Map[String, String] = {}
+  let deps : Map[String, String] = Map([])
   deps["nonexistent"] = "1.0.0"
   let result : Result[Array[@resolver.ResolvedPackage], Error] = Ok(
     @resolver.resolve_dependencies(deps, [repo]),
@@ -270,12 +273,12 @@ async test "resolve: package not found error" {
 
 ///|
 async test "resolve: multiple top-level deps" {
-  let packages : Map[String, @types.PackageManifest] = {}
+  let packages : Map[String, @types.PackageManifest] = Map([])
   packages["zlib@1.0.0"] = make_manifest(None)
   packages["openssl@1.0.0"] = make_manifest(None)
   let registry = MockRegistry::new(packages)
   let repo = registry.repository()
-  let deps : Map[String, String] = {}
+  let deps : Map[String, String] = Map([])
   deps["zlib"] = "1.0.0"
   deps["openssl"] = "1.0.0"
   let result = @resolver.resolve_dependencies(deps, [repo])

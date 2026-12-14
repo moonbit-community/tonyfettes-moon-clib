@@ -2,7 +2,7 @@
 
 ///|
 /// Counter for unique test directory names
-let test_counter : Ref[Int] = Ref(0)
+let test_counter : Ref[Int32] = Ref(0)
 
 ///|
 /// Create a unique temporary path under /tmp.
@@ -197,8 +197,8 @@ async test "find_package empty repos raises error" {
 async test "find_package not found in any repo" {
   // Create repos pointing to non-existent paths
   let repos : Array[@repository.Repository] = [
-    { url: "/tmp/nonexistent-repo-1", is_local: true },
-    { url: "/tmp/nonexistent-repo-2", is_local: true },
+    { url: "/tmp/nonexistent-repo-1", is_local: true, },
+    { url: "/tmp/nonexistent-repo-2", is_local: true, },
   ]
   let result = @repository.find_package(repos, "missing-pkg", "1.0.0") catch {
     @repository.PackageNotFound(name, version) => {

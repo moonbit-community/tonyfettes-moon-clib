@@ -17,6 +17,7 @@ pub suberror ParseError {
 pub impl Show for ParseError
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum Command {
   Install(force~ : Bool)
   List
@@ -30,16 +31,16 @@ pub(all) enum Command {
   CacheClean
   Help
   Version
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for Command
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ParsedArgs {
   command : Command
   verbose : Bool
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for ParsedArgs
 
 // Type aliases
 
 // Traits
-

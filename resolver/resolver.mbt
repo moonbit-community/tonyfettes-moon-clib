@@ -10,7 +10,7 @@ pub suberror ResolverError {
 
 ///|
 /// Human-readable error output
-pub impl Show for ResolverError with output(
+pub impl Show for ResolverError with fn output(
   self : ResolverError,
   logger : &@builtin.Logger,
 ) -> Unit {
@@ -24,15 +24,16 @@ pub impl Show for ResolverError with output(
 
 ///|
 /// A resolved package with its manifest and source repository
+#derive(Debug, Eq)
 pub(all) struct ResolvedPackage {
   name : String
   version : String
   manifest : @types.PackageManifest
   repository : @repository.Repository
-} derive(Debug, Eq)
+}
 
 ///|
-pub impl Show for ResolvedPackage with output(self, logger) -> Unit {
+pub impl Show for ResolvedPackage with fn output(self, logger) -> Unit {
   logger.write_string(@debug.to_string(self))
 }
 
@@ -61,9 +62,9 @@ pub async fn resolve_dependencies(
   repos : Array[@repository.Repository],
 ) -> Array[ResolvedPackage] {
   // Build the complete dependency graph
-  let graph : Map[String, DepNode] = {}
+  let graph : Map[String, DepNode] = Map([])
   // Track nodes currently in the DFS path (for cycle detection)
-  let in_path : Map[String, Bool] = {}
+  let in_path : Map[String, Bool] = Map([])
 
   // Process all top-level dependencies
   for name, version in deps {
@@ -129,7 +130,7 @@ async fn build_graph(
   }
 
   // Add node to graph (marks as fully processed)
-  graph[key] = { name, version, manifest, repository, dependencies: dep_keys }
+  graph[key] = { name, version, manifest, repository, dependencies: dep_keys, }
 
   // Remove from current path
   in_path[key] = false
@@ -151,10 +152,10 @@ fn topological_sort(
   // Start with packages that have no dependencies.
 
   // Track remaining dependency count for each node
-  let remaining_deps : Map[String, Int] = {}
+  let remaining_deps : Map[String, Int32] = Map([])
 
   // Build reverse edges: for each package, which packages depend on it
-  let dependents : Map[String, Array[String]] = {}
+  let dependents : Map[String, Array[String]] = Map([])
 
   // Initialize
   for key, node in graph {

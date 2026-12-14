@@ -14,7 +14,7 @@ pub suberror CacheError {
 
 ///|
 /// Human-readable error output
-pub impl Show for CacheError with output(
+pub impl Show for CacheError with fn output(
   self : CacheError,
   logger : &@builtin.Logger,
 ) -> Unit {
@@ -201,8 +201,8 @@ fn parse_name_version(s : String) -> (String, String)? {
     return None
   }
   // Extract name and version using character iteration to avoid slice errors
-  let name_buf = StringBuilder::new()
-  let version_buf = StringBuilder::new()
+  let name_buf = StringBuilder::StringBuilder()
+  let version_buf = StringBuilder::StringBuilder()
   for i = 0; i < s.length(); i = i + 1 {
     let c = s[i]
     if i < last_dash {
@@ -221,7 +221,7 @@ fn parse_name_version(s : String) -> (String, String)? {
 
 ///|
 /// Find the index of the last dash in a string.
-fn find_last_dash(s : String) -> Int {
+fn find_last_dash(s : String) -> Int32 {
   let mut last = -1
   for i = 0; i < s.length(); i = i + 1 {
     if s[i] == '-' {

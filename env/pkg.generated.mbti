@@ -10,7 +10,7 @@ pub async fn get_config_dir() -> String
 
 pub async fn get_home_dir() -> String
 
-pub async fn get_jobs() -> Int
+pub async fn get_jobs() -> Int32
 
 pub async fn get_moon_home() -> String
 
@@ -26,4 +26,3 @@ pub suberror EnvError {
 // Type aliases
 
 // Traits
-

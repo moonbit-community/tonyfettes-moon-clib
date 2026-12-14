@@ -51,7 +51,7 @@ fn normalize_arch(arch : String) -> String {
 
 ///|
 /// Get the number of CPU cores available for parallel jobs.
-pub async fn get_jobs() -> Int {
+pub async fn get_jobs() -> Int32 {
   let os = get_os()
   let (exit_code, output) = if os == "darwin" {
     @process.collect_stdout("sysctl", ["-n", "hw.ncpu"])
