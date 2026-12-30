@@ -71,24 +71,24 @@ pub async fn is_cached(name : String, version : String) -> Bool {
 ///|
 /// Check if a file exists using test -f command.
 async fn file_exists(path : String) -> Bool {
-  let (exit_code, _) = @process.collect_stdout("test", ["-f", path])
-  exit_code == 0
+  let result = @process.run("test", ["-f", path], stdout=Discard)
+  result.exit_code == 0
 }
 
 ///|
 /// Check if a directory exists using test -d command.
 async fn dir_exists(path : String) -> Bool {
-  let (exit_code, _) = @process.collect_stdout("test", ["-d", path])
-  exit_code == 0
+  let result = @process.run("test", ["-d", path], stdout=Discard)
+  result.exit_code == 0
 }
 
 ///|
 /// Ensure a directory exists, creating it if necessary.
 async fn ensure_dir(path : String) -> Unit {
   if !dir_exists(path) {
-    let (exit_code, output) = @process.collect_stdout("mkdir", ["-p", path])
-    if exit_code != 0 {
-      let msg = output.text()
+    let result = @process.run("mkdir", ["-p", path], stdout=Collect)
+    if result.exit_code != 0 {
+      let msg = result.stdout_text()
       raise CreateDir(path, msg)
     }
   }
@@ -108,11 +108,13 @@ pub async fn save_to_cache(
   // Ensure the package cache directory exists
   ensure_dir(pkg_dir)
   // Create tarball from install root contents
-  let (exit_code, output) = @process.collect_stdout("tar", [
-    "-czf", cache_path, "-C", install_root, ".",
-  ])
-  if exit_code != 0 {
-    let msg = output.text()
+  let result = @process.run(
+    "tar",
+    ["-czf", cache_path, "-C", install_root, "."],
+    stdout=Collect,
+  )
+  if result.exit_code != 0 {
+    let msg = result.stdout_text()
     raise CreateTarball(cache_path, msg)
   }
 }
@@ -134,15 +136,17 @@ pub async fn extract_from_cache(
   // Ensure the prefix directory exists
   ensure_dir(prefix)
   // Extract tarball to prefix, capturing file list with verbose output
-  let (exit_code, output) = @process.collect_stdout("tar", [
-    "-xzvf", cache_path, "-C", prefix,
-  ])
-  if exit_code != 0 {
-    let msg = output.text()
+  let result = @process.run(
+    "tar",
+    ["-xzvf", cache_path, "-C", prefix],
+    stdout=Collect,
+  )
+  if result.exit_code != 0 {
+    let msg = result.stdout_text()
     raise ExtractTarball(cache_path, msg)
   }
   // Parse the verbose output to get file list
-  let text = output.text()
+  let text = result.stdout_text()
   let result : Array[String] = []
   for line in text.split("\n") {
     let s = line.to_owned()
@@ -239,12 +243,13 @@ pub async fn clean_cache() -> Unit {
   let src_dir = cache_dir + "/src"
   // Remove pkg directory contents if it exists
   if dir_exists(pkg_dir) {
-    let (exit_code, _) = @process.collect_stdout("sh", [
-      "-c",
-      "rm -rf " + pkg_dir + "/*",
-    ])
+    let result = @process.run(
+      "sh",
+      ["-c", "rm -rf " + pkg_dir + "/*"],
+      stdout=Discard,
+    )
     // Note: rm -rf with glob may fail if no files match, which is OK
-    if exit_code != 0 {
+    if result.exit_code != 0 {
       // Only raise if directory exists and has content
       let entries = @fs.readdir(pkg_dir) catch { _ => [] }
       if entries.length() > 0 {
@@ -254,11 +259,12 @@ pub async fn clean_cache() -> Unit {
   }
   // Remove src directory contents if it exists
   if dir_exists(src_dir) {
-    let (exit_code, _) = @process.collect_stdout("sh", [
-      "-c",
-      "rm -rf " + src_dir + "/*",
-    ])
-    if exit_code != 0 {
+    let result = @process.run(
+      "sh",
+      ["-c", "rm -rf " + src_dir + "/*"],
+      stdout=Discard,
+    )
+    if result.exit_code != 0 {
       // Only raise if directory exists and has content
       let entries = @fs.readdir(src_dir) catch { _ => [] }
       if entries.length() > 0 {

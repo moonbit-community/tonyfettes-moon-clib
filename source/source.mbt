@@ -162,7 +162,7 @@ pub async fn fetch_tarball(src : @types.TarballSource, dest : String) -> Unit {
   let cmd = "sh"
   let shell_cmd = "curl -fsSL '\{src.url}' | tar -xz --strip-components=\{strip} -C '\{dest}'"
   let args : FixedArray[String] = ["-c", shell_cmd]
-  let exit_code = @process.run(cmd, args[:])
+  let exit_code = @process.run(cmd, args[:]).exit_code
   if exit_code != 0 {
     raise FetchError(
       "Failed to fetch tarball from \{src.url}: exit code \{exit_code}",
@@ -193,7 +193,7 @@ pub async fn fetch_git(src : @types.GitSource, dest : String) -> Unit {
   let fixed_args : FixedArray[String] = FixedArray::makei(args.length(), fn(i) {
     args[i]
   })
-  let exit_code = @process.run("git", fixed_args[:])
+  let exit_code = @process.run("git", fixed_args[:]).exit_code
   if exit_code != 0 {
     raise FetchError(
       "Failed to clone git repository \{src.url}: exit code \{exit_code}",
@@ -221,7 +221,7 @@ pub async fn fetch_file(
       // Fetch from URL using curl
       let cmd = "curl"
       let args : FixedArray[String] = ["-fsSL", "-o", dest, url]
-      let exit_code = @process.run(cmd, args[:])
+      let exit_code = @process.run(cmd, args[:]).exit_code
       if exit_code != 0 {
         raise FetchError(
           "Failed to fetch file from \{url}: exit code \{exit_code}",
@@ -233,7 +233,7 @@ pub async fn fetch_file(
       let bytes = @repository.fetch_package_file(repo, name, version, path) catch {
         err => raise FetchError("Failed to fetch package file \{path}: \{err}")
       }
-      @fs.write_file(dest, bytes, permission=0o644) catch {
+      @fs.write_binary(dest, bytes, permission=0o644) catch {
         err => raise FetchError("Failed to write file \{dest}: \{err}")
       }
     }
@@ -251,7 +251,7 @@ pub async fn fetch_local(src : @types.LocalSource, dest : String) -> Unit {
   ensure_parent_dir(dest)
   let cmd = "cp"
   let args : FixedArray[String] = ["-r", src.path, dest]
-  let exit_code = @process.run(cmd, args[:])
+  let exit_code = @process.run(cmd, args[:]).exit_code
   if exit_code != 0 {
     raise FetchError(
       "Failed to copy local source from \{src.path}: exit code \{exit_code}",

@@ -146,10 +146,7 @@ pub async fn find_package(
 /// Fetch a file from a local repository.
 async fn fetch_local_file(repo_path : String, file_path : String) -> Bytes {
   let full_path = "\{repo_path}/\{file_path}"
-  try {
-    let data = @fs.read_file(full_path)
-    data.binary()
-  } catch {
+  @fs.read_binary(full_path) catch {
     err => raise FetchError("Failed to read local file \{full_path}: \{err}")
   }
 }
@@ -189,16 +186,16 @@ fn parse_manifest(content : Bytes) -> @types.PackageManifest raise {
 ///|
 /// Check whether a path is a directory.
 async fn is_directory(path : String) -> Bool {
-  let (exit_code, _) = @process.collect_stdout("test", ["-d", path])
-  exit_code == 0
+  let result = @process.run("test", ["-d", path], stdout=Discard)
+  result.exit_code == 0
 }
 
 ///|
 /// Run a git command and return (exit_code, trimmed_stderr_stdout).
 async fn run_git(args : FixedArray[String]) -> (Int32, String) {
-  let (exit_code, output) = @process.collect_stdout("git", args[:])
-  let message = output.text().trim(char_set="\n\r ").to_owned()
-  (exit_code, message)
+  let result = @process.run("git", args[:], stdout=Collect)
+  let message = result.stdout_text().trim(char_set="\n\r ").to_owned()
+  (result.exit_code, message)
 }
 
 ///|

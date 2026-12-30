@@ -11,12 +11,12 @@ pub suberror EnvError {
 ///|
 /// Returns "darwin", "linux", or "windows".
 pub async fn get_os() -> String {
-  let (exit_code, output) = @process.collect_stdout("uname", ["-s"])
-  if exit_code != 0 {
+  let result = @process.run("uname", ["-s"], stdout=Collect)
+  if result.exit_code != 0 {
     // Fallback: assume windows if uname fails
     return "windows"
   }
-  let os_name = output.text().trim(char_set="\n\r ").to_owned()
+  let os_name = result.stdout_text().trim(char_set="\n\r ").to_owned()
   match os_name {
     "Darwin" => "darwin"
     "Linux" => "linux"
@@ -29,12 +29,12 @@ pub async fn get_os() -> String {
 ///|
 /// Returns "x86_64", "aarch64", etc.
 pub async fn get_arch() -> String {
-  let (exit_code, output) = @process.collect_stdout("uname", ["-m"])
-  if exit_code != 0 {
+  let result = @process.run("uname", ["-m"], stdout=Collect)
+  if result.exit_code != 0 {
     // Fallback: default to x86_64
     return "x86_64"
   }
-  let arch_name = output.text().trim(char_set="\n\r ").to_owned()
+  let arch_name = result.stdout_text().trim(char_set="\n\r ").to_owned()
   normalize_arch(arch_name)
 }
 
@@ -53,17 +53,17 @@ fn normalize_arch(arch : String) -> String {
 /// Get the number of CPU cores available for parallel jobs.
 pub async fn get_jobs() -> Int32 {
   let os = get_os()
-  let (exit_code, output) = if os == "darwin" {
-    @process.collect_stdout("sysctl", ["-n", "hw.ncpu"])
+  let result = if os == "darwin" {
+    @process.run("sysctl", ["-n", "hw.ncpu"], stdout=Collect)
   } else {
     // Linux and others
-    @process.collect_stdout("nproc", [])
+    @process.run("nproc", [], stdout=Collect)
   }
-  if exit_code != 0 {
+  if result.exit_code != 0 {
     // Fallback: default to 1
     return 1
   }
-  let jobs_str = output.text().trim(char_set="\n\r ").to_owned()
+  let jobs_str = result.stdout_text().trim(char_set="\n\r ").to_owned()
   try {
     let n = @string.parse_int(jobs_str)
     if n > 0 {
@@ -79,11 +79,11 @@ pub async fn get_jobs() -> Int32 {
 ///|
 /// Get environment variable value using printenv.
 async fn get_env_var(name : String) -> String? {
-  let (exit_code, output) = @process.collect_stdout("printenv", [name])
-  if exit_code != 0 {
+  let result = @process.run("printenv", [name], stdout=Collect)
+  if result.exit_code != 0 {
     return None
   }
-  let value = output.text().trim(char_set="\n\r ").to_owned()
+  let value = result.stdout_text().trim(char_set="\n\r ").to_owned()
   if value.is_empty() {
     None
   } else {
@@ -161,9 +161,9 @@ pub async fn get_home_dir() -> String {
     None => ()
   }
   // Fallback: try to get from shell expansion
-  let (exit_code, output) = @process.collect_stdout("sh", ["-c", "echo $HOME"])
-  if exit_code == 0 {
-    let home = output.text().trim(char_set="\n\r ").to_owned()
+  let result = @process.run("sh", ["-c", "echo $HOME"], stdout=Collect)
+  if result.exit_code == 0 {
+    let home = result.stdout_text().trim(char_set="\n\r ").to_owned()
     if !home.is_empty() {
       return home
     }

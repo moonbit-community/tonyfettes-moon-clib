@@ -15,9 +15,9 @@ fn unique_tmp_path(prefix : String) -> String {
 ///|
 /// Run a git command and fail the current test on non-zero exit.
 async fn run_git_or_fail(args : FixedArray[String]) -> Unit {
-  let (exit_code, output) = @process.collect_stdout("git", args[:])
-  if exit_code != 0 {
-    fail("git command failed: \{output.text()}")
+  let result = @process.run("git", args[:], stdout=Collect)
+  if result.exit_code != 0 {
+    fail("git command failed: \{result.stdout_text()}")
   }
 }
 
@@ -27,7 +27,7 @@ async fn create_git_remote_fixture() -> (String, String) {
   let base = unique_tmp_path("fixture")
   let remote = base + "/remote.git"
   let worktree = base + "/worktree"
-  @fs.rmdir(base, recursive=true) catch {
+  @fs.remove(base, recursive=true) catch {
     _ => ()
   }
   @fs.mkdir(base, permission=0o755, recursive=true)
@@ -37,7 +37,7 @@ async fn create_git_remote_fixture() -> (String, String) {
 
   let pkg_dir = worktree + "/zlib/1.0.0"
   @fs.mkdir(pkg_dir, permission=0o755, recursive=true)
-  @fs.write_file(
+  @fs.write_text(
     pkg_dir + "/manifest.json",
     (
       #|{"source":[],"build":[]}
@@ -113,7 +113,7 @@ async test "validate_repository rejects invalid git remote" {
 async test "validate_repository accepts git remote" {
   let (remote_url, fixture_dir) = create_git_remote_fixture()
   @repository.validate_repository(remote_url)
-  @fs.rmdir(fixture_dir, recursive=true) catch {
+  @fs.remove(fixture_dir, recursive=true) catch {
     _ => ()
   }
 }
@@ -128,10 +128,10 @@ async test "resolve_repository clones git remote" {
   let manifest = @repository.fetch_manifest(repo, "zlib", "1.0.0")
   assert_eq(manifest.source.length(), 0)
   assert_eq(manifest.build.length(), 0)
-  @fs.rmdir(repo.url, recursive=true) catch {
+  @fs.remove(repo.url, recursive=true) catch {
     _ => ()
   }
-  @fs.rmdir(fixture_dir, recursive=true) catch {
+  @fs.remove(fixture_dir, recursive=true) catch {
     _ => ()
   }
 }

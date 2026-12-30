@@ -16,5 +16,5 @@ import {
 supported_targets = "native"
 
 import {
-  "moonbitlang/async",
+  "moonbitlang/core/async",
 } for "wbtest"

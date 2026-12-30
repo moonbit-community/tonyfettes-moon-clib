@@ -2,10 +2,6 @@ name = "tonyfettes/moon-clib"
 
 version = "0.1.1"
 
-import {
-  "moonbitlang/async@0.22.11",
-}
-
 readme = "README.md"
 
 repository = "https://github.com/tonyfettes/moon-clib"

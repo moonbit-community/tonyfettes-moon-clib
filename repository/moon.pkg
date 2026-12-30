@@ -1,9 +1,9 @@
 import {
   "tonyfettes/moon-clib/types",
   "tonyfettes/moon-clib/env",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/http",
-  "moonbitlang/async/process",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/builtin",
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
@@ -12,7 +12,7 @@ import {
 
 import {
   "tonyfettes/moon-clib/env",
-  "moonbitlang/async",
+  "moonbitlang/core/async",
 } for "test"
 
 supported_targets = "native"
