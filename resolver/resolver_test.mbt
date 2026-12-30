@@ -64,7 +64,7 @@ async fn MockRegistry::new(
   let base_path = "/tmp/moon-clib-test-" + id.to_string()
 
   // Clean up if directory already exists from a previous test run
-  @fs.rmdir(base_path, recursive=true) catch {
+  @fs.remove(base_path, recursive=true) catch {
     _ => () // Ignore errors - directory may not exist
   }
   @fs.mkdir(base_path, permission=0o755, recursive=true)
@@ -78,7 +78,7 @@ async fn MockRegistry::new(
 
     // Write manifest.json
     let manifest_json = ToJson::to_json(manifest).stringify()
-    @fs.write_file(pkg_dir + "/manifest.json", manifest_json, permission=0o644)
+    @fs.write_text(pkg_dir + "/manifest.json", manifest_json, permission=0o644)
   }
   { base_path, }
 }
@@ -94,7 +94,7 @@ async fn MockRegistry::repository(
 ///|
 /// Cleanup the mock registry
 async fn MockRegistry::cleanup(self : MockRegistry) -> Unit {
-  @fs.rmdir(self.base_path, recursive=true)
+  @fs.remove(self.base_path, recursive=true)
 }
 
 ///|

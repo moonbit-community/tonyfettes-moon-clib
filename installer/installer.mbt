@@ -49,24 +49,24 @@ async fn get_manifest_path() -> String {
 ///|
 /// Check if a file exists using test -f command.
 async fn file_exists(path : String) -> Bool {
-  let (exit_code, _) = @process.collect_stdout("test", ["-f", path])
-  exit_code == 0
+  let result = @process.run("test", ["-f", path], stdout=Discard)
+  result.exit_code == 0
 }
 
 ///|
 /// Check if a directory exists using test -d command.
 async fn dir_exists(path : String) -> Bool {
-  let (exit_code, _) = @process.collect_stdout("test", ["-d", path])
-  exit_code == 0
+  let result = @process.run("test", ["-d", path], stdout=Discard)
+  result.exit_code == 0
 }
 
 ///|
 /// Ensure a directory exists, creating it if necessary.
 async fn ensure_dir(path : String) -> Unit {
   if !dir_exists(path) {
-    let (exit_code, output) = @process.collect_stdout("mkdir", ["-p", path])
-    if exit_code != 0 {
-      let msg = output.text()
+    let result = @process.run("mkdir", ["-p", path], stdout=Collect)
+    if result.exit_code != 0 {
+      let msg = result.stdout_text()
       raise CreateDir(path, msg)
     }
   }
@@ -103,7 +103,7 @@ pub async fn load_install_manifest() -> @types.InstallManifest {
     // Return empty manifest if file doesn't exist
     return { installed: {}, }
   }
-  let content = @fs.read_file(manifest_path).text() catch {
+  let content = @fs.read_text(manifest_path) catch {
     err => raise ReadManifest(manifest_path, "\{err}")
   }
   try {
@@ -122,7 +122,7 @@ pub async fn save_install_manifest(manifest : @types.InstallManifest) -> Unit {
   ensure_parent_dir(manifest_path)
   let json = ToJson::to_json(manifest)
   let text = json.stringify()
-  @fs.write_file(manifest_path, text, permission=0o644) catch {
+  @fs.write_text(manifest_path, text, permission=0o644) catch {
     err => raise WriteManifest(manifest_path, "\{err}")
   }
 }
@@ -143,12 +143,12 @@ pub async fn is_installed(name : String, version : String) -> Bool {
 /// Returns a date in format "YYYY-MM-DD".
 async fn generate_timestamp() -> String {
   // Use date command to get current date
-  let (exit_code, output) = @process.collect_stdout("date", ["+%Y-%m-%d"])
-  if exit_code != 0 {
+  let result = @process.run("date", ["+%Y-%m-%d"], stdout=Collect)
+  if result.exit_code != 0 {
     // Fallback to a default date if date command fails
     return "2024-01-01"
   }
-  output.text().trim(char_set="\n\r ").to_owned()
+  result.stdout_text().trim(char_set="\n\r ").to_owned()
 }
 
 ///|
@@ -184,25 +184,17 @@ async fn collect_installed_files(
   let files : Array[String] = []
   let mut root = compute_install_root(destdir, prefix)
   // Use find to list all files recursively
-  let (exit_code0, output0) = @process.collect_stdout("find", [
-    root, "-type", "f",
-  ])
-  let mut exit_code = exit_code0
-  let mut output = output0
-  if exit_code != 0 {
+  let mut result = @process.run("find", [root, "-type", "f"], stdout=Collect)
+  if result.exit_code != 0 {
     // Fallback to destdir if install root is missing
     root = destdir
-    let (exit_code2, output2) = @process.collect_stdout("find", [
-      root, "-type", "f",
-    ])
-    exit_code = exit_code2
-    output = output2
-    if exit_code != 0 {
+    result = @process.run("find", [root, "-type", "f"], stdout=Collect)
+    if result.exit_code != 0 {
       // Return empty if find fails (destdir might be empty)
       return files
     }
   }
-  let text = output.text()
+  let text = result.stdout_text()
   let root_prefix = if root.has_suffix("/") { root } else { root + "/" }
   for line in text.split("\n") {
     let path = line.to_owned()
@@ -232,12 +224,13 @@ async fn copy_files_to_prefix(destdir : String, prefix : String) -> Unit {
   }
   // Copy contents of destdir to prefix
   // The destdir contains files like lib/..., include/..., etc.
-  let (exit_code, output) = @process.collect_stdout("sh", [
-    "-c",
-    "cp -r '\{root}'/* '\{prefix}'/",
-  ])
-  if exit_code != 0 {
-    let msg = output.text()
+  let result = @process.run(
+    "sh",
+    ["-c", "cp -r '\{root}'/* '\{prefix}'/"],
+    stdout=Collect,
+  )
+  if result.exit_code != 0 {
+    let msg = result.stdout_text()
     // Check if it's just an empty destdir (no files to copy)
     let files = collect_installed_files(destdir, prefix)
     if files.is_empty() {
@@ -251,18 +244,17 @@ async fn copy_files_to_prefix(destdir : String, prefix : String) -> Unit {
 ///|
 /// Create a temporary directory for destdir.
 async fn create_temp_destdir() -> String {
-  let (exit_code, output) = @process.collect_stdout("mktemp", ["-d"])
-  if exit_code != 0 {
-    raise TempDirCreate(output.text())
+  let result = @process.run("mktemp", ["-d"], stdout=Collect)
+  if result.exit_code != 0 {
+    raise TempDirCreate(result.stdout_text())
   }
-  output.text().trim(char_set="\n\r ").to_owned()
+  result.stdout_text().trim(char_set="\n\r ").to_owned()
 }
 
 ///|
 /// Remove a temporary directory.
 async fn remove_temp_dir(path : String) -> Unit {
-  let _ = @process.collect_stdout("rm", ["-rf", path])
-  ()
+  ignore(@process.run("rm", ["-rf", path], stdout=Discard))
 }
 
 ///| Build a package from source.
@@ -368,8 +360,8 @@ pub async fn remove_package(name : String) -> Unit {
       for file in lib.files {
         let file_path = prefix + "/" + file
         if file_exists(file_path) {
-          let (exit_code, _) = @process.collect_stdout("rm", ["-f", file_path])
-          if exit_code != 0 {
+          let result = @process.run("rm", ["-f", file_path], stdout=Discard)
+          if result.exit_code != 0 {
             // Log warning but continue
             ()
           }

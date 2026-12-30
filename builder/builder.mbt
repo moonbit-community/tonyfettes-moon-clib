@@ -171,11 +171,11 @@ pub async fn execute_build(
 
     // Execute the command
     let exit_code = @process.run(
-      cmd,
-      args[:],
-      cwd?=cwd.map(s => s[:]),
-      extra_env~,
-    )
+        cmd,
+        args[:],
+        cwd?=cwd.map(s => s[:]),
+        extra_env~,
+      ).exit_code
     if exit_code != 0 {
       let cmd_str = expanded_cmd
         .iter()

@@ -31,7 +31,7 @@ pub impl Show for ConfigError with fn output(
 pub async fn load_config() -> @types.Config {
   let config_dir = @env.get_config_dir()
   let config_path = config_dir + "/config.json"
-  let content = @fs.read_file(config_path).text() catch {
+  let content = @fs.read_text(config_path) catch {
     _ =>
       // Config file doesn't exist, return default
       return { repositories: [], }
@@ -55,7 +55,7 @@ pub async fn save_config(config : @types.Config) -> Unit {
   }
   let json = ToJson::to_json(config)
   let content = json.stringify(indent=2)
-  @fs.write_file(config_path, content, permission=0o644) catch {
+  @fs.write_text(config_path, content, permission=0o644) catch {
     err => raise WriteFile(config_path, "\{err}")
   }
 }
@@ -71,7 +71,7 @@ pub async fn load_project_deps() -> @types.ProjectDependencies {
 pub async fn load_project_deps_from(
   path : String,
 ) -> @types.ProjectDependencies {
-  let content = @fs.read_file(path).text() catch {
+  let content = @fs.read_text(path) catch {
     err => raise ReadFile(path, "\{err}")
   }
   let json = @json.parse(content) catch {

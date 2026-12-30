@@ -1,13 +1,13 @@
 import {
-  "moonbitlang/async",
+  "moonbitlang/core/async",
   "tonyfettes/moon-clib/types",
   "tonyfettes/moon-clib/env",
   "tonyfettes/moon-clib/repository",
   "tonyfettes/moon-clib/source",
   "tonyfettes/moon-clib/builder",
   "tonyfettes/moon-clib/cache",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/process",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/builtin",
   "moonbitlang/core/json",
 }
@@ -15,7 +15,7 @@ import {
 import {
   "tonyfettes/moon-clib/installer",
   "tonyfettes/moon-clib/types",
-  "moonbitlang/async",
+  "moonbitlang/core/async",
 } for "test"
 
 supported_targets = "native"
